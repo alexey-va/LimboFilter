@@ -66,6 +66,13 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    doLast {
+        def reports = getReports().junitXml.outputLocation.asFileTree.matching { include("TEST-*.xml") }
+        def skipped = reports.findAll { new groovy.xml.XmlSlurper(false, false).parse(it).testcase.skipped.size() > 0 }
+        if (reports.empty || skipped) {
+            throw new GradleException("Expected filter tests without skips. Incomplete reports: ${skipped*.name}")
+        }
+    }
 }
 
 shadowJar {

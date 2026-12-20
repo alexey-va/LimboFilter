@@ -146,13 +146,15 @@ The regression suite compares 10,000 deterministic randomized programs with a
 fixed Sonar-style fall-only responder and requires at least 99% rejection. This
 is a defined replay baseline, not a claim about 99% of all real attacks.
 
-Build and verify on Java 21:
+Build and verify on Java 25.
 
 ```bash
-./gradlew test
-./gradlew check
-./gradlew shadowJar
+./gradlew check shadowJar
 ```
+
+CI starts the packaged plugin on Velocity with LimboAPI. It checks Minecraft 26.3
+status responses and the reload command before and after a clean restart.
+The smoke test does not log in a player.
 
 The detailed independent design and rollout boundaries are documented in
 [`docs/superpowers/specs/2026-08-21-adaptive-verification-design.md`](docs/superpowers/specs/2026-08-21-adaptive-verification-design.md).
