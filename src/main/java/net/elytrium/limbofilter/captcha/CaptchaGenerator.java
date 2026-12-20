@@ -218,10 +218,13 @@ public class CaptchaGenerator {
     Settings.MAIN.ONE_TIME_CAPTCHA settings = Settings.IMP.MAIN.ONE_TIME_CAPTCHA;
     this.advancedRenderer = new AdvancedCaptchaRenderer(MapData.MAP_DIM_SIZE, MapData.MAP_DIM_SIZE);
     OneTimeCaptchaPool<CaptchaHolder> pool = new OneTimeCaptchaPool<>(settings.POOL_SIZE, settings.REFILL_LOW_WATER_MARK);
+    // Reload briefly exposes raw YAML strings until validation finishes. Workers
+    // of this pool must keep the validated families they started with.
+    List<CaptchaFamily> families = List.copyOf(settings.FAMILIES);
     this.oneTimeController = new CaptchaRefillController<>(
         pool,
         settings.GENERATOR_THREADS,
-        this::createOneTimeCaptcha,
+        () -> this.createOneTimeCaptcha(families),
         failure -> LimboFilter.getLogger().error("Unable to generate one-time captcha", failure)
     );
     this.oneTimeController.start();
@@ -372,9 +375,8 @@ public class CaptchaGenerator {
     cachedCaptcha.addCaptchaPacket(answer.value(), packetData.legacyPackets(), packetData.modernPackets());
   }
 
-  private CaptchaHolder createOneTimeCaptcha() {
+  private CaptchaHolder createOneTimeCaptcha(List<CaptchaFamily> families) {
     SecureRandom random = this.secureRandom.get();
-    List<CaptchaFamily> families = Settings.IMP.MAIN.ONE_TIME_CAPTCHA.FAMILIES;
     CaptchaFamily family = families.get(random.nextInt(families.size()));
     return this.createOneTimeCaptcha(family, random);
   }

@@ -38,8 +38,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Check the filter and build its Velocity plugin
         run: ./gradlew --build-cache check shadowJar
-      - name: Check Minecraft 26.3 STATUS and plugin restart
-        uses: alexey-va/ProxyARC/.github/actions/limbo-velocity@8c5bc99e41600c1f595341875013a5f5547184c6
+      - name: Check Minecraft 26.3 STATUS, live reload and restart
+        uses: alexey-va/ProxyARC/.github/actions/limbo-velocity@67c2fd75e948524ce1c6749e6e317172f910a369
         with:
           plugin: limbofilter
       - name: Retain Velocity logs
