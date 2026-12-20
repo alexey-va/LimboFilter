@@ -79,6 +79,10 @@ shadowJar {
 
 license {
     setHeader(file("HEADER.txt"))
+    matching("**/diagnostics/PacketTrace*.java") {
+        header(project.resources.text.fromString(
+                file("HEADER.txt").getText("UTF-8").replace("2021 - 2025 Elytrium", "2026 RusCrafting")))
+    }
 }
 
 checkstyle {

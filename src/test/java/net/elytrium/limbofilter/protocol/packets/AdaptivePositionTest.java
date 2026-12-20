@@ -60,7 +60,8 @@ class AdaptivePositionTest {
         ProtocolVersion.MINECRAFT_1_21_2,
         ProtocolVersion.MINECRAFT_1_21_5,
         ProtocolVersion.MINECRAFT_1_21_9,
-        ProtocolVersion.MINECRAFT_26_1
+        ProtocolVersion.MINECRAFT_26_1,
+        ProtocolVersion.MINECRAFT_26_3
     );
   }
 }

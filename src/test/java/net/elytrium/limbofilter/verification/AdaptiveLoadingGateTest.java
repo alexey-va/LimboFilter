@@ -30,7 +30,7 @@ class AdaptiveLoadingGateTest {
   void usesAnOutsideWorldAnchorOnlyForClientsWithTheChunkLoadTracker() {
     assertFalse(AdaptiveLoadingGate.required(ProtocolVersion.MINECRAFT_1_20_2));
     assertTrue(AdaptiveLoadingGate.required(ProtocolVersion.MINECRAFT_1_20_3));
-    assertTrue(AdaptiveLoadingGate.required(ProtocolVersion.MINECRAFT_1_21_9));
+    assertTrue(AdaptiveLoadingGate.required(ProtocolVersion.MINECRAFT_26_3));
   }
 
   @Test
