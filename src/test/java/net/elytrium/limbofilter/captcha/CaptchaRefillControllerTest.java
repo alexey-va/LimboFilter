@@ -19,7 +19,6 @@ package net.elytrium.limbofilter.captcha;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -37,29 +36,32 @@ class CaptchaRefillControllerTest {
   void fillsThePoolAndRefillsAfterConsumption() throws InterruptedException {
     OneTimeCaptchaPool<Integer> pool = new OneTimeCaptchaPool<>(8, 2);
     AtomicInteger sequence = new AtomicInteger();
-    CountDownLatch firstFill = new CountDownLatch(8);
     CaptchaRefillController<Integer> controller = new CaptchaRefillController<>(
-        pool, 1, () -> {
-          firstFill.countDown();
-          return sequence.incrementAndGet();
-        }, failure -> {
+        pool, 1, sequence::incrementAndGet, failure -> {
           throw new AssertionError(failure);
         });
 
-    controller.start();
-    assertTrue(firstFill.await(5, TimeUnit.SECONDS));
-    assertEquals(8, controller.size());
-    for (int index = 0; index < 6; ++index) {
-      assertNotNull(controller.acquire());
+    try {
+      controller.start();
+      awaitPoolSize(controller, 8);
+      for (int expected = 1; expected <= 6; ++expected) {
+        assertEquals(expected, controller.acquire());
+      }
+      awaitPoolSize(controller, 8);
+      assertEquals(14, sequence.get());
+    } finally {
+      controller.shutdown(ignored -> { });
     }
-
-    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-    while (controller.size() < 8 && System.nanoTime() < deadline) {
-      Thread.onSpinWait();
-    }
-    assertEquals(8, controller.size());
-    controller.shutdown(ignored -> { });
     assertTrue(controller.isStopped());
+  }
+
+  private static void awaitPoolSize(CaptchaRefillController<?> controller, int size) throws InterruptedException {
+    // The generator returns before the worker publishes its result to the queue.
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (controller.size() < size && System.nanoTime() < deadline) {
+      Thread.sleep(1);
+    }
+    assertEquals(size, controller.size());
   }
 
   @Test
